@@ -1,0 +1,2 @@
+# Esri-Konferenz-2027-Map-Gallery-Contest-Heat-without-a-Trace
+Map created for the Map Gallery Contest at the 2027 Esri Conference, held March 3-4 in Bonn, Germany. Title: Heat without a Trace: Marine heatwaves and low-oxygen conditions on the entire Baltic seafloor, 2025. This Repository contains the final map, the paths to the data used and the processing steps within the Google Earth Enhine and R. 
