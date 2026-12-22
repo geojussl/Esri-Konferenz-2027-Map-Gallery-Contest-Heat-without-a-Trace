@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),fmt=(x,n=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:n}),days=daily.slice(1),names=['Surface MHW','Seafloor MHW','Seafloor hypoxia','Double stress','Without surface MHW¹','Longest double stress','Max. MHW intensity','Water depth'],units=names.map((_,i)=>i<6?'days':i==6?'°C':'m'),W=671,H=693,N=W*H,colors=['#ffab50','#ef82dd','#9176ff'],pal=['#273e58 #9a321f #fb702b #ffbd51 #fff4ca','#202c4b #513492 #9e4ac6 #f380d8 #ffe6f4','#1d354a #277585 #49c9bf #bafaf8'],series=['Surface MHW','Double stress','Without surface MHW'],can=$('view'),chart=$('chart'),nav=[...document.querySelectorAll('nav button')],dpr=Math.min(2,devicePixelRatio||1);
+const $=id=>document.getElementById(id),fmt=(x,n=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:n}),days=daily.slice(1),names=['Surface MHW','Seafloor MHW','Seafloor hypoxia','Double stress','Without surface MHW¹','Longest double stress','Max. MHW intensity','Water depth'],units=names.map((_,i)=>i<6?'days':i==6?'°C':'m'),W=671,H=693,N=W*H,colors=['#F8A964','#7373FF','#C1C1FF'],pal=['#38333A #98593C #D78148 #F8A964 #FFE1B8','#303145 #484898 #7373FF #AAAAFF #E3E3FF','#2E3040 #515775 #838AC4 #D6D9FF'],series=['Surface MHW','Double stress','Without surface MHW'],can=$('view'),chart=$('chart'),nav=[...document.querySelectorAll('nav button')],dpr=Math.min(2,devicePixelRatio||1);
 let data,layer=5,swipe=false,zoom=1,dx=0,dy=0,focusCell=462*W+278,tab=0,dep=2,cache={},timer,rect;
 const max=i=>i<6?365:i===6?16:400,palette=i=>pal[i<2||i===6?0:i===7?2:1].split(' '),cell=(k,j)=>data[k*N+j],ok=Number.isFinite;
 function dims(c){let w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}let ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return [ctx,w,h]}
@@ -7,19 +7,18 @@ function raster(k){
  if(cache[k])return cache[k];
  let c=document.createElement('canvas');c.width=W;c.height=H;let ctx=c.getContext('2d'),im=ctx.createImageData(W,H),rgb=palette(k).map(s=>s.slice(1).match(/../g).map(v=>parseInt(v,16)));
  let lut=Array.from({length:1001},(_,n)=>{let f=n*(rgb.length-1)/1000,l=Math.min(rgb.length-2,Math.floor(f));return rgb[l].map((v,b)=>v+(rgb[l+1][b]-v)*(f-l))});
- for(let j=0;j<N;j++){if(!ok(cell(1,j)))continue;let v=cell(k,j),a=ok(v)?lut[Math.max(0,Math.min(1000,Math.round(v/max(k)*1000)))]:((j%W+Math.floor(j/W))%9<3?[80,101,123]:[42,62,81]);im.data.set(a,j*4);im.data[4*j+3]=255}
+ for(let j=0;j<N;j++){if(!ok(cell(1,j)))continue;let v=cell(k,j),a=ok(v)?lut[Math.max(0,Math.min(1000,Math.round(v/max(k)*1000)))]:((j%W+Math.floor(j/W))%9<3?[117,117,127]:[59,60,70]);im.data.set(a,j*4);im.data[4*j+3]=255}
  ctx.putImageData(im,0,0);return cache[k]=c
 }
 function draw(){
  if(!data||tab)return;
  let [c,w,h]=dims(can),s=Math.min((w-10)/W,(h-12)/H)*zoom,x=(w-W*s)/2+dx,y=(h-H*s)/2+dy,t=w*$('split').value/100;rect={s,x,y};
- c.strokeStyle='#8ccaff15';c.lineWidth=1;c.beginPath();for(let j=0;j<700;j+=50){c.moveTo(x+j*s,0);c.lineTo(x+j*s,h);c.moveTo(0,y+j*s);c.lineTo(w,y+j*s)}c.stroke();
  function paint(k,left,right){c.save();c.beginPath();c.rect(left,0,right-left,h);c.clip();c.globalAlpha=$('alpha').value/100;c.imageSmoothingEnabled=false;c.drawImage(raster(k),x,y,W*s,H*s);c.restore()}
  if(swipe){paint(0,0,t);paint(1,t,w);$('slide').style.left=t+'px'}else paint(layer,0,w);
- c.fillStyle='#9fb7cd';c.textAlign='center';c.font=(w<480?10:13)+'px system-ui';
+ c.fillStyle='#abaab4';c.textAlign='center';c.font=(w<480?10:13)+'px system-ui';
  for(let [a,b,n] of [[151,353,'S W E D E N'],[498,230,'F I N L A N D'],[501,433,'ESTONIA'],[500,521,'LATVIA'],[350,678,'POLAND']])c.fillText(n,x+a*s,y+b*s);
- c.strokeStyle='#fff';c.lineWidth=2;c.shadowBlur=5;c.shadowColor='black';c.beginPath();c.arc(x+(focusCell%W+.5)*s,y+(Math.floor(focusCell/W)+.5)*s,8,0,7);c.stroke();c.shadowBlur=0;
- c.fillStyle='white';c.fillRect(w-20-50*s,h-20,50*s,2);c.fillText('100 km',w-20-25*s,h-27);
+ c.strokeStyle='#fff';c.lineWidth=2;c.shadowBlur=2;c.shadowColor='black';c.beginPath();c.arc(x+(focusCell%W+.5)*s,y+(Math.floor(focusCell/W)+.5)*s,8,0,7);c.stroke();c.shadowBlur=0;
+ let km=[100,50,20,10].find(d=>d*s/2<=w*.25)||10,len=km*s/2,end=w-32;c.fillStyle='#eeeef4';c.fillRect(end-len,h-20,len,2);c.fillText(km+' km',end-len/2,h-27);
 }
 function geo(j){
  const X=(j%W)*2000-233000,Y=7355000-Math.floor(j/W)*2000,a=6378137,e=.00669437999,k=.9996,u=Y/(k*a*(1-e/4-3*e**2/64-5*e**3/256)),q=(1-Math.sqrt(1-e))/(1+Math.sqrt(1-e)),p=u+(1.5*q-27*q**3/32)*Math.sin(2*u)+(21*q*q/16-55*q**4/32)*Math.sin(4*u)+151*q**3/96*Math.sin(6*u)+1097*q**4/512*Math.sin(8*u),n=a/Math.sqrt(1-e*Math.sin(p)**2),r=n*(1-e)/(1-e*Math.sin(p)**2),T=Math.tan(p)**2,E=e/(1-e),C=E*Math.cos(p)**2,D=(X-500000)/(n*k);
@@ -28,9 +27,11 @@ function geo(j){
 function update(){
  $('layer').value=layer;$('layer').disabled=swipe;$('pair').hidden=$('slide').hidden=!swipe;$('compare').textContent=swipe?'Single layer':'⇆ Compare';
  let k=swipe?0:layer;
- $('legend').innerHTML=(swipe?'Surface | Seafloor':names[k])+'<div class=scale style="background:linear-gradient(90deg,'+palette(k).join(',')+')"></div><div class=row><span>0</span><span>'+max(k)+' '+units[k]+'</span></div>';
+ const hasGap=swipe||[0,4,6,7].includes(k);
+ $('legend').innerHTML='<strong>'+(swipe?'Surface / Seafloor':names[k])+'</strong><span>0</span><div class=scale style="background:linear-gradient(90deg,'+palette(k).join(',')+')"></div><span>'+max(k)+' '+units[k]+'</span>'+(hasGap?'<small><i class=hatch></i>No data</small>':'');
+ $('coverage').textContent=swipe||k===0?'Surface MHW covers 93,604 of 93,921 cells. Hatching marks the remaining 317 cells without a valid surface value.':k===4?'This comparison requires daily overlap data. The original northern comparison mask remains incomplete.':k===7?'Depth is unavailable in hatched cells. The depth profile uses a separate regional table.':k===6?'Hatching marks cells without a recorded maximum heatwave anomaly.':'Annual map · UTM 34N. Select a metric above to switch layers.';
  let [lat,lon]=geo(focusCell);$('coords').textContent=lat.toFixed(2)+'°N  '+lon.toFixed(2)+'°E';
- $('values').innerHTML=names.map((name,i)=>{let v=cell(i,focusCell);return '<div class=cellrow style="color:'+((swipe?i<2:i===layer)?'#ffb567':'inherit')+'"><span>'+name+'</span><strong>'+(ok(v)?fmt(v,2)+' '+units[i]:'—')+'</strong></div>'}).join('')+'<small>¹ Double-stress days without surface MHW.</small>';
+ $('values').innerHTML=names.map((name,i)=>{let v=cell(i,focusCell);return '<div class=cellrow style="color:'+((swipe?i<2:i===layer)?'#F8A964':'inherit')+'"><span>'+name+'</span><strong>'+(ok(v)?fmt(v,2)+' '+units[i]:'—')+'</strong></div>'}).join('')+'<small>¹ Double-stress days without surface MHW.</small>';
  document.querySelectorAll('.cellrow').forEach((el,i)=>el.onclick=()=>{layer=i;swipe=false;update()});draw()
 }
 const moveZoom=f=>{let old=zoom;zoom=Math.min(10,Math.max(1,zoom*f));dx*=zoom/old;dy*=zoom/old;if(zoom===1)dx=dy=0;draw()};
@@ -48,12 +49,12 @@ $('savegrid').onclick=()=>cells(true);$('savecell').onclick=()=>cells(false);$('
 function key(i,label){return '<span class=key style="background:'+colors[i]+'"></span>'+label}
 function timeline(){
  let j=+$('day').value; $('date').textContent=new Date(days[j][0]+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
- $('metrics').innerHTML=series.map((n,k)=>'<div>'+key(k,n)+'<div class=metric>'+fmt(days[j][k+1])+'<small> km²</small></div></div>').join('');
- let [c,w]=dims(chart),x=i=>52+i*(w-65)/364;c.font='12px system-ui';c.fillStyle='#a1bed6';
+ $('metrics').innerHTML=series.map((n,k)=>'<div><span class=statname>'+key(k,n)+'</span><div class=metric><span>'+fmt(days[j][k+1])+'</span><small>km²</small></div></div>').join('');
+ let [c,w]=dims(chart),x=i=>52+i*(w-65)/364;c.font='12px system-ui';c.fillStyle='#c1c1cb';
  for(let i=0;i<365;i++)if(days[i][0].endsWith('-01')&&(w>550||new Date(days[i][0]).getUTCMonth()%2===0))c.fillText(new Date(days[i][0]).toLocaleDateString('en',{month:'short',timeZone:'UTC'}),x(i),293);
  for(let k=0;k<3;k++){
  let base=k?265:130,top=k?50000:350000,y=i=>base-110*days[i][k+1]/top;
- if(k<2)for(let f of [0,.5,1]){c.fillStyle='#aac3da';c.fillText(f?top*f/1000+'k':'0',7,base-f*110+4);c.fillStyle='#294159';c.fillRect(52,base-f*110,w-65,1)}
+ if(k<2)for(let f of [0,.5,1]){c.fillStyle='#c1c1cb';c.fillText(f?top*f/1000+'k':'0',7,base-f*110+4);c.fillStyle='#3a3b46';c.fillRect(52,base-f*110,w-65,1)}
  c.beginPath();for(let i=0;i<365;i++)c.lineTo(x(i),y(i));c.strokeStyle=colors[k];c.lineWidth=1.6;c.stroke();c.lineTo(x(364),base);c.lineTo(x(0),base);c.fillStyle=colors[k]+'40';c.fill();c.fillStyle=colors[k];c.beginPath();c.arc(x(j),y(j),4,0,7);c.fill()
  }c.fillStyle='#ffffffaa';c.fillRect(x(j),10,1,260)
 }
@@ -78,6 +79,7 @@ function profile(){
 $('mode').onchange=profile;
 function show(k){stop();tab=k;['atlas','year','profile'].forEach((id,i)=>{$(id).hidden=i!==k;nav[i].classList.toggle('on',i===k)});if(!k)draw();else if(k===1){timeline();share()}else profile()}
 nav.slice(0,3).forEach((el,k)=>el.onclick=()=>show(k));$('go').onclick=()=>{show(1);window.scrollTo(0,0)};$('info').onclick=()=>{$('help').showModal();stop()};$('closeHelp').onclick=()=>$('help').close();
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>draw()).observe(can);
 window.onresize=()=>tab===1?timeline():draw();
 async function init(){
  let stream=new Blob([Uint8Array.from(atob(packed),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));data=new Float32Array(await new Response(stream).arrayBuffer());if(data.length!==N*8)throw Error('Raster size');update()
