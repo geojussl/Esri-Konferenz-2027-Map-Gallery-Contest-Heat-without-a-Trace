@@ -17,7 +17,7 @@ Each part below contains the sections of one Earth Engine script in their origin
 
 ##  Explore the Interactive Baltic Sea Atlas
 
-As a small addition, the results can be viewed interactively via the following link:
+As a small addition, the results can be viewed interactively via the following link (Generated via js. in Visual Studio Code, Just as an addition for people, who are interested in the topic):
 [**→ Launch Interactive Baltic Sea Atlas**](https://geojussl.github.io/Esri-Konferenz-2027-Map-Gallery-Contest-Heat-without-a-Trace/website/docs/)
 
 - Explore eight environmental map layers
