@@ -15,6 +15,18 @@ The project combines spatial data processing, time-series analysis and scientifi
 
 Each part below contains the sections of one Earth Engine script in their original order. The scripts use preprocessed assets. The R notebook documents how the temperature and oxygen stacks, references and study-area polygons are prepared.
 
+##  Explore the Interactive Baltic Sea Atlas
+
+As a small addition, the results can be viewed interactively via the following link:
+[**→ Launch Interactive Baltic Sea Atlas**](https://geojussl.github.io/Esri-Konferenz-2027-Map-Gallery-Contest-Heat-without-a-Trace/website/docs/)
+
+- Explore eight environmental map layers
+- Compare surface and seafloor marine heatwaves
+- Inspect individual raster cells
+- Explore 365 days of environmental conditions
+- Investigate environmental stress across water depths
+- Download the underlying results
+
 ## Data Sources
 -Dataset: Baltic Sea Physics Reanalysis (Variable: bottomT) = Seafloor temperature
 -Dataset: Baltic Sea Physics Reanalysis (Variable: thetao) = near-Surface temperature
